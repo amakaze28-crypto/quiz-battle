@@ -4,7 +4,7 @@ React + Tailwind / Node.js + Socket.io / Firebase (Auth + Firestore)
 
 ```
 quiz-app/
-├─ client/   React(Vite) … Vercel にデプロイ
+├─ client/   React(Vite) … Cloudflare Pages にデプロイ
 ├─ server/   Node.js + Socket.io + 管理API … Render 等にデプロイ
 └─ firestore.rules
 ```
@@ -26,9 +26,9 @@ cd client && npm install && cp .env.example .env && npm run dev   # :5173
 テスト用に `MATCH_SIZE=2` や `QUESTION_TIME_MS=5000` で短縮できます。
 
 ## 3. デプロイ
-- **Render**: Root Directory=`server`、Build=`npm install`、Start=`npm start`。環境変数 `FIREBASE_SERVICE_ACCOUNT`、`ADMIN_EMAILS`、`CLIENT_ORIGIN`(VercelのURL)、`NODE_ENV=production`
-- **Vercel**: Root Directory=`client`。環境変数 `VITE_FB_*` と `VITE_SERVER_URL`(RenderのURL)
-- Firebase Auth の「承認済みドメイン」にVercelのドメインを追加
+- **Cloudflare Pages**（フロントエンド）: Root Directory=`client`、Build=`npm run build`、出力=`dist`。GitHubの`main`ブランチへのpushで自動ビルド・デプロイ。環境変数 `VITE_FB_*` と `VITE_SERVER_URL`(RenderのURL)。プロジェクトは `kangomosibatoru`（https://kangomosibatoru.pages.dev）と `quiz-battle`（https://quiz-battle-5q0.pages.dev）の2つ
+- **Render**（サーバー）: Root Directory=`server`、Build=`npm install`、Start=`npm start`。環境変数 `FIREBASE_SERVICE_ACCOUNT`、`ADMIN_EMAILS`、`CLIENT_ORIGIN`(Cloudflare PagesのURL。カンマ区切りで複数可)、`NODE_ENV=production`。`server/`を変更したときはManual Deployで再デプロイ
+- Firebase Auth の「承認済みドメイン」に `kangomosibatoru.pages.dev` と `quiz-battle-5q0.pages.dev` を追加
 - Render無料枠はスリープします。`/health` を外部監視(UptimeRobot等)で定期的に叩くと起きやすくなります
 
 ## 4. 管理者画面
@@ -211,7 +211,7 @@ cd client && npm install && cp .env.example .env && npm run dev   # :5173
 - 切断中の人はバナー位置に赤字で「切断」と表示され、未回答扱い。その人以外が全員回答すると次へ進みます。
 
 ## セキュリティ設定（Render の環境変数）
-- `CLIENT_ORIGIN` に Vercel のURLを必ず設定（未設定だと、どのサイトからでも呼べてしまう）。
+- `CLIENT_ORIGIN` に Cloudflare Pages のURLを必ず設定（未設定だと、どのサイトからでも呼べてしまう）。
 - レート制限: 全体 120回/分、ガチャ・ショップ・フレンド・通報・改名は 30回/分（IPごと）。
 - helmet でセキュリティヘッダーを付与。API の応答は `no-store`（設定を変えたらすぐ反映）。
 
